@@ -25,7 +25,7 @@ All jobs run in parallel; a new push to the same PR cancels the in-flight run.
 | `unit-tests` | ubuntu | `testDebugUnitTest` (all `commonTest` suites on the JVM, plus the screenshot tests compared with the committed PNGs); results published as a check + PR comment | JUnit XML; screenshot diffs on failure |
 | `coverage` | ubuntu | Kover merged report + `:koverVerify` (≥ 80 % of non-UI code); summary in the job summary; uploaded to Codecov (never fails the build) | XML + HTML report |
 | `compile-web` | ubuntu | `:composeApp:wasmJsBrowserDistribution` | web bundle |
-| `compile-ios` | macos | `xcodebuild` of `iosApp` for the simulator, unsigned (its Run Script builds `ComposeApp.framework` through Gradle) | — |
+| `compile-ios` | macos | **Disabled for now (macOS runners are off): the job has `if: false`.** `xcodebuild` of `iosApp` for the simulator, unsigned (its Run Script builds `ComposeApp.framework` through Gradle) | — |
 
 `verify-obfuscation.sh` reads R8's mapping and fails if no `com.neteinstein.networth.*` class was renamed
 (obfuscation silently switched off, or an over-broad `-keep`) or if a reflectively-loaded name lost its
@@ -90,6 +90,8 @@ isn't enabled, or a permission is still propagating (this can take up to a day).
 
 The **`testflight`** job is wired up but **off**: it runs only when the repository variable
 `IOS_RELEASE_ENABLED` is `true`. When on, it runs after the Android job on a macOS runner.
+While macOS runners are off, its `if` also starts with `false &&`, so setting the variable alone does
+nothing: remove `false &&` first.
 
 1. Archives the `Release` configuration with automatic signing through an App Store Connect API key
    (`-allowProvisioningUpdates`). Xcode fetches or creates the distribution certificate and the App Store
@@ -159,7 +161,7 @@ Only `*.ci` placeholders live in the repo.
 | Platform | Status |
 | --- | --- |
 | Android | PRs: debug-signed minified `github` APK + `playstore` bundle (R8 validation only). `main`: both signed with the upload keystore → GitHub Release, and the bundle → Play internal track once `ANDROID_PUBLISHER_CREDENTIALS` is set |
-| iOS | Unsigned simulator build on PRs. TestFlight job ready but disabled (`IOS_RELEASE_ENABLED`); automatic signing via an App Store Connect API key when enabled |
+| iOS | Unsigned simulator build on PRs (disabled for now: macOS runners are off). TestFlight job ready but disabled (`IOS_RELEASE_ENABLED`); automatic signing via an App Store Connect API key when enabled |
 | Web | No signing; deployed to GitHub Pages and Cloudflare from `main` |
 
 ## Running the same checks locally
