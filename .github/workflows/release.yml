@@ -157,10 +157,12 @@ jobs:
   # Off until the App Store Connect app and API key exist: set the repository variable
   # IOS_RELEASE_ENABLED to "true" to turn it on (CI_CD.md → iOS). Runs after the Android job, whose
   # ktlint and unit-test gate covers the shared code on this commit.
+  # Disabled for now (macOS runners are off): the leading `false &&` keeps it off even if the variable is set. Remove it to turn the
+  # job back on.
   testflight:
     name: iOS → TestFlight
     needs: release
-    if: vars.IOS_RELEASE_ENABLED == 'true'
+    if: ${{ false && vars.IOS_RELEASE_ENABLED == 'true' }}
     runs-on: macos-latest
     timeout-minutes: 60
     permissions:

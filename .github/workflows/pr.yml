@@ -188,8 +188,10 @@ jobs:
   # ─── iOS ───────────────────────────────────────────────────────────────────
   # Builds the real app: xcodebuild runs the "Compile Kotlin Framework" Run Script, which builds
   # ComposeApp.framework through Gradle, then compiles and links the SwiftUI host. Unsigned.
+  # Disabled for now (macOS runners are off): remove the `if: false` line to turn it back on.
   compile-ios:
     name: Compile · iOS (simulator, unsigned)
+    if: false
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
